@@ -1,0 +1,779 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>bmz downlod</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/profile.css" />
+    <script src="/js/app.js" defer></script>
+    <script src="/js/profile.js" defer></script>
+    <script src="/js/api-settings.js" defer></script>
+    <script src="/js/public-scraper.js" defer></script>
+  </head>
+  <body>
+    <aside class="sidebar" aria-label="application navigation">
+      <div class="wordmark">&gt;&gt; bmz downlod</div>
+      <button
+        type="button"
+        id="sidebar-profile"
+        class="sidebar-profile"
+        data-view="profile"
+        aria-controls="profile-view"
+        aria-label="Open Profile"
+      >
+        <span id="sidebar-banner" class="profile-media profile-banner"></span>
+        <span class="sidebar-profile-meta"
+          ><span id="sidebar-avatar" class="profile-media profile-avatar"></span
+          ><span id="sidebar-username" class="profile-username">@bmz</span></span
+        >
+      </button>
+      <nav class="view-nav" aria-label="main views">
+        <button
+          type="button"
+          data-view="downloader"
+          aria-controls="downloader-view"
+          aria-current="page"
+        >
+          Downloader
+        </button>
+        <button type="button" data-view="scraper" aria-controls="scraper-view">Scraper</button>
+        <button type="button" data-view="batcher" aria-controls="batcher-view">Batcher</button>
+      </nav>
+      <button type="button" class="settings-nav" data-view="settings" aria-controls="settings-view">
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          aria-hidden="true"
+        >
+          <path d="m9 3-1 3-3 1v4l-2 1 2 1v4l3 1 1 3h6l1-3 3-1v-4l2-1-2-1V7l-3-1-1-3Z" />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
+        Settings
+      </button>
+      <div class="sidebar-download-manager">
+        <button
+          type="button"
+          class="download-manager-button"
+          data-view="download-status"
+          aria-controls="download-status-view"
+          aria-label="Download status"
+          title="Download status"
+        >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            aria-hidden="true"
+          >
+            <path d="M12 3v12m-5-5 5 5 5-5M5 16v5h14v-5" />
+          </svg>
+          <span id="download-manager-badge" class="download-manager-badge" hidden></span>
+        </button>
+      </div>
+    </aside>
+    <div class="app-content">
+      <main id="main">
+        <div id="downloader-view" aria-label="Downloader">
+          <section class="input-area" aria-label="analyze media">
+            <div class="center-mark" aria-hidden="true">&gt;&gt;</div>
+            <form id="analyze-form">
+              <label class="sr-only" for="url">media url</label>
+              <div class="input-row">
+                <input
+                  id="url"
+                  type="url"
+                  placeholder="paste the link here"
+                  autocomplete="off"
+                  spellcheck="false"
+                  required
+                  aria-describedby="input-help status"
+                />
+                <button id="paste" type="button">paste</button>
+              </div>
+              <button class="analyze" id="analyze" type="submit" disabled>analyze</button>
+            </form>
+            <p class="services" id="input-help">
+              instagram · x · tiktok — paste untuk analisis otomatis
+            </p>
+            <p id="status" class="status" role="status" aria-live="polite"></p>
+            <div class="disclosures">
+              <details id="batch-details">
+                <summary>batch links</summary>
+                <div class="disclosure-body">
+                  <label for="batch">satu url per baris</label>
+                  <textarea
+                    id="batch"
+                    rows="5"
+                    placeholder="https://www.instagram.com/p/.../&#10;https://x.com/user/status/...&#10;https://www.tiktok.com/@user/video/..."
+                  ></textarea>
+                  <button id="queue-batch" type="button">↓ queue batch</button>
+                  <p class="helper">semua media, kualitas terbaik. tanpa kuota aplikasi.</p>
+                </div>
+              </details>
+              <details id="options-details">
+                <summary>download options</summary>
+                <div class="disclosure-body option-grid">
+                  <label
+                    >output<select id="audio">
+                      <option value="video">original / video + audio</option>
+                      <option value="mp3">audio only / mp3</option>
+                      <option value="m4a">audio only / m4a</option>
+                    </select></label
+                  >
+                  <label
+                    >filename template<input
+                      id="template"
+                      type="text"
+                      value="{platform}_{author}_{postid}_{index}"
+                  /></label>
+                  <p class="helper span-all">
+                    {platform} {author} {postid} {index} {title} / ekstensi otomatis
+                  </p>
+                  <label class="span-all"
+                    >download destination<input
+                      id="output"
+                      type="text"
+                      value="browser downloads / Save As"
+                      readonly
+                  /></label>
+                  <label
+                    >concurrency<input
+                      id="concurrency"
+                      type="number"
+                      min="1"
+                      max="3"
+                      step="1"
+                      value="2"
+                  /></label>
+                  <button id="save-settings" type="button">save concurrency</button>
+                  <p class="helper span-all">
+                    lokasi mengikuti pengaturan download browser. aktifkan “Ask where to save each
+                    file before downloading” untuk memilih lokasi setiap kali.
+                  </p>
+                  <div class="span-all cookie-controls">
+                    <label class="file-button" for="cookies"
+                      >import cookies.txt<input id="cookies" type="file" accept=".txt"
+                    /></label>
+                    <button id="clear-cookies" type="button">delete cookies</button>
+                    <span id="cookie-status" class="helper">cookies lokal saja</span>
+                  </div>
+                  <p class="helper span-all">
+                    post publik Instagram dicoba tanpa login. jika sesi browser gagal dibaca, import
+                    cookies.txt dari akun Anda yang sudah login, lalu analyze ulang.
+                  </p>
+                  <div class="span-all engine-controls">
+                    <button id="update" type="button">cara update extractor</button
+                    ><button id="check" type="button">check dependencies</button>
+                  </div>
+                  <pre id="dependencies" class="helper span-all"></pre>
+                </div>
+              </details>
+            </div>
+          </section>
+          <section id="results" hidden aria-label="media results">
+            <div class="result-head">
+              <p id="platform" class="platform"></p>
+              <h1 id="author"></h1>
+              <p id="caption" class="caption"></p>
+              <p id="found" class="muted"></p>
+            </div>
+            <div class="toolbar">
+              <button id="select-all" type="button">select all</button
+              ><button id="unselect-all" type="button">unselect all</button
+              ><span id="selected-count"></span>
+            </div>
+            <div id="media-grid" class="media-grid"></div>
+            <div class="download-area">
+              <button id="download" class="primary" type="button">↓ download selected (0)</button>
+              <p id="download-status" class="status" role="status"></p>
+            </div>
+          </section>
+          <section id="queue-section" hidden aria-label="download queue">
+            <div class="queue-heading">
+              <h2>download queue</h2>
+              <span id="connection" class="helper">live</span>
+            </div>
+            <div id="queue-list"></div>
+          </section>
+          <details id="history-details" hidden>
+            <summary id="history-summary">download history</summary>
+            <button id="history-delete-all" type="button">Delete All History</button>
+            <div id="history-list" class="disclosure-body"></div>
+          </details>
+        </div>
+        <section id="profile-view" hidden aria-labelledby="profile-title">
+          <div class="profile-heading">
+            <h1 id="profile-title">profile</h1>
+            <button type="button" id="edit-profile">Edit Profile</button>
+          </div>
+          <p id="profile-status" class="status" role="status" aria-live="polite"></p>
+          <div id="profile-display">
+            <div id="profile-banner" class="profile-media profile-banner"></div>
+            <div id="profile-avatar" class="profile-media profile-avatar"></div>
+            <h2 id="profile-username">@bmz</h2>
+          </div>
+          <form id="profile-form" hidden>
+            <h2>Edit Profile</h2>
+            <label for="profile-name">Username lokal BMZ</label>
+            <input id="profile-name" maxlength="80" required autocomplete="off" />
+            <div class="profile-editor-section">
+              <h3>Avatar</h3>
+              <div id="draft-avatar" class="profile-media profile-avatar"></div>
+              <div class="profile-actions">
+                <label class="file-button" for="avatar-file"
+                  >Change<input
+                    id="avatar-file"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" /></label
+                ><button type="button" data-edit-media="avatar">Edit Position</button>
+              </div>
+              <label for="avatar-url">Image URL</label>
+              <div class="input-row">
+                <input
+                  id="avatar-url"
+                  type="url"
+                  placeholder="https://example.com/image.png"
+                /><button type="button" data-load-url="avatar">Load</button>
+              </div>
+              <p class="helper">JPG / PNG / WEBP / maksimal 16MB</p>
+            </div>
+            <div class="profile-editor-section">
+              <h3>Banner</h3>
+              <div id="draft-banner" class="profile-media profile-banner"></div>
+              <div class="profile-actions">
+                <label class="file-button" for="banner-file"
+                  >Change Banner<input
+                    id="banner-file"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,.jpg,.jpeg,.png,.webp,.gif,.mp4,.webm" /></label
+                ><button type="button" data-edit-media="banner">Edit Position</button>
+              </div>
+              <label for="banner-url">Image / Video URL</label>
+              <div class="input-row">
+                <input
+                  id="banner-url"
+                  type="url"
+                  placeholder="https://example.com/banner.gif"
+                /><button type="button" data-load-url="banner">Load</button>
+              </div>
+              <p class="helper">JPG / PNG / WEBP / GIF / MP4 / WEBM / maksimal 64MB</p>
+            </div>
+            <div class="profile-actions">
+              <button type="button" id="cancel-profile">Cancel</button
+              ><button type="submit" id="save-profile">Save</button>
+            </div>
+          </form>
+        </section>
+        <section id="settings-view" hidden aria-labelledby="settings-title">
+          <h1 id="settings-title">settings</h1>
+          <p id="settings-status" class="status" role="status" aria-live="polite"></p>
+          <section class="settings-section" aria-labelledby="api-settings-title">
+            <h2 id="api-settings-title">API Downloader</h2>
+            <p class="helper">
+              Simpan hingga 10 key TikWM, Bright Data, atau Apify. Apify digunakan Scraper untuk
+              profil publik. Downloader memakai extractor yang tersedia.
+            </p>
+            <p class="helper">
+              Key terenkripsi untuk akun Windows ini. Test koneksi memeriksa akses akun, tanpa
+              menjalankan scraper atau download.
+            </p>
+            <form id="api-key-form" aria-labelledby="api-settings-title">
+              <fieldset id="api-settings-fields" class="api-settings-fields">
+                <legend>Konfigurasi API</legend>
+                <label for="api-provider">Penyedia</label>
+                <select id="api-provider" name="provider">
+                  <option value="tikwm">TikWM API</option>
+                  <option value="brightdata">Bright Data</option>
+                  <option value="apify">Apify</option>
+                </select>
+                <label for="api-label">Nama key (opsional)</label>
+                <input id="api-label" name="label" maxlength="60" placeholder="Contoh: key utama" />
+                <label for="api-secret">API key</label>
+                <input
+                  id="api-secret"
+                  name="key"
+                  type="password"
+                  required
+                  minlength="8"
+                  maxlength="512"
+                  autocomplete="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  placeholder="Masukkan API key"
+                  aria-describedby="api-settings-status"
+                />
+                <div class="profile-actions">
+                  <button id="api-save" type="submit">Tambah key</button
+                  ><button id="api-edit-cancel" type="button" hidden>Batal edit</button>
+                </div>
+              </fieldset>
+            </form>
+            <p id="api-settings-status" class="status" role="status" aria-live="polite"></p>
+            <p id="api-key-count" class="helper"></p>
+            <div id="api-key-list"></div>
+            <form id="apify-actors-form" aria-labelledby="apify-actors-title">
+              <fieldset id="apify-actors-fields" class="api-settings-fields" disabled>
+                <legend id="apify-actors-title">Satu token Apify, tiga Actor</legend>
+                <p id="apify-token-source" class="helper" role="status"></p>
+                <p id="apify-actors-help" class="helper">
+                  Format owner~actor-name. Token Apify aktif pertama di daftar digunakan bersama
+                  untuk ketiganya. Simpan pengaturan tidak menjalankan Actor; mulai run melalui
+                  Scraper.
+                </p>
+                <label for="apify-actor-tiktok">Actor TikTok</label>
+                <input
+                  id="apify-actor-tiktok"
+                  name="tiktok"
+                  required
+                  maxlength="192"
+                  spellcheck="false"
+                  autocapitalize="none"
+                  aria-describedby="apify-actors-help"
+                />
+                <label for="apify-actor-instagram">Actor Instagram</label>
+                <input
+                  id="apify-actor-instagram"
+                  name="instagram"
+                  required
+                  maxlength="192"
+                  spellcheck="false"
+                  autocapitalize="none"
+                  aria-describedby="apify-actors-help"
+                />
+                <label for="apify-actor-x">Actor X</label>
+                <input
+                  id="apify-actor-x"
+                  name="x"
+                  required
+                  maxlength="192"
+                  spellcheck="false"
+                  autocapitalize="none"
+                  aria-describedby="apify-actors-help"
+                />
+                <button id="apify-actors-save" type="submit">Simpan Actor Apify</button>
+              </fieldset>
+            </form>
+          </section>
+          <section class="settings-section" aria-labelledby="routing-title">
+            <h2 id="routing-title">Cadangan TikTok</h2>
+            <p id="routing-help" class="helper">
+              Lokal lebih dahulu, Apify sebagai cadangan. Batas ini khusus routing otomatis; Scraper
+              dan penggunaan di luar BMZ memakai kredit yang sama secara terpisah.
+            </p>
+            <form id="tiktok-routing-form" aria-labelledby="routing-title">
+              <fieldset id="routing-fields" disabled>
+                <legend>Routing otomatis</legend>
+                <div class="check-row">
+                  <input
+                    id="routing-enabled"
+                    name="automaticFallback"
+                    type="checkbox"
+                    aria-describedby="routing-help"
+                  /><label for="routing-enabled">Gunakan cadangan Apify otomatis</label>
+                </div>
+                <label for="routing-per-run">Batas per run (USD)</label>
+                <input
+                  id="routing-per-run"
+                  name="perRunUsd"
+                  type="number"
+                  min="0.01"
+                  max="0.05"
+                  step="0.01"
+                  value="0.05"
+                  required
+                  aria-describedby="routing-help"
+                />
+                <label for="routing-monthly">Batas bulanan routing (USD, bulan UTC)</label>
+                <input
+                  id="routing-monthly"
+                  name="monthlyUsd"
+                  type="number"
+                  min="0.05"
+                  max="1"
+                  step="0.01"
+                  value="1"
+                  required
+                  aria-describedby="routing-help"
+                />
+                <button id="routing-save" type="submit">Simpan routing</button>
+                <button id="routing-recover" type="button" hidden>
+                  Periksa ulang akses TikTok
+                </button>
+              </fieldset>
+            </form>
+            <p id="routing-status" class="status" role="status" aria-live="polite"></p>
+          </section>
+          <section class="settings-section" aria-labelledby="media-cache-title">
+            <h2 id="media-cache-title">Cache media</h2>
+            <p class="helper">
+              Hapus media/ZIP lokal di folder downloads aplikasi dan sisa temp yang selesai. Sesi
+              akun, profil, history, serta unduhan belum selesai tetap disimpan. File yang tersimpan
+              di luar aplikasi tidak dihapus.
+            </p>
+            <button id="media-cache-preview" type="button">Hapus cache media</button>
+            <p id="media-cache-status" class="status" role="status" aria-live="polite"></p>
+          </section>
+
+          <dialog
+            id="media-cache-dialog"
+            aria-labelledby="media-cache-confirm-title"
+            aria-describedby="media-cache-description"
+          >
+            <h2 id="media-cache-confirm-title">Hapus cache media?</h2>
+            <p id="media-cache-description"></p>
+            <p>Penghapusan file ini tidak dapat dibatalkan.</p>
+            <div class="profile-actions">
+              <button id="media-cache-cancel" type="button">Cancel</button>
+              <button id="media-cache-confirm" type="button">OK</button>
+            </div>
+          </dialog>
+          <section class="settings-section">
+            <h2>Profile</h2>
+            <p class="helper">Username, avatar, dan banner lokal BMZ.</p>
+            <button type="button" id="settings-profile">Edit Profile</button>
+          </section>
+          <section class="settings-section" aria-labelledby="accounts-title">
+            <h2 id="accounts-title">Connected Accounts</h2>
+            <p class="helper">
+              Login sekali lewat browser. Sesi dipakai Downloader, Scraper, dan Batcher. Password
+              tidak disimpan.
+            </p>
+            <p class="helper">
+              BMZ memulihkan browser background otomatis saat diperlukan. Login/verifikasi hanya
+              dari Settings.
+            </p>
+            <div id="connected-accounts"></div>
+            <details>
+              <summary>Advanced session import</summary>
+              <label for="settings-cookies">Import cookies.txt</label>
+              <input id="settings-cookies" type="file" accept=".txt" />
+            </details>
+            <button type="button" id="refresh-accounts">Refresh status</button>
+          </section>
+          <section class="settings-section">
+            <h2>Storage / Application Data</h2>
+            <dl id="profile-storage"></dl>
+            <p class="helper">
+              Media URL dicache lokal. Output download tetap mengikuti pengaturan browser / Save As.
+            </p>
+          </section>
+        </section>
+        <dialog id="profile-media-dialog" aria-labelledby="media-editor-title">
+          <form method="dialog" id="media-editor-form">
+            <h2 id="media-editor-title">Media Editor</h2>
+            <p class="helper">
+              Drag untuk posisi. Gunakan slider untuk penyesuaian dengan keyboard.
+            </p>
+            <p id="media-editor-status" class="status" role="status" aria-live="polite"></p>
+            <div class="crop-stage">
+              <div id="crop-frame" class="crop-frame">
+                <div id="crop-source" class="profile-media"></div>
+                <div class="crop-mask"></div>
+                <div id="crop-grid" class="crop-grid" aria-hidden="true"></div>
+              </div>
+            </div>
+            <div class="crop-controls">
+              <label for="crop-zoom">Zoom / Scale <output id="crop-scale">1.00x</output></label
+              ><input id="crop-zoom" type="range" min="1" max="5" step="0.01" value="1" />
+              <label for="crop-x">Horizontal</label
+              ><input id="crop-x" type="range" min="0" max="1" step="0.001" value="0.5" />
+              <label for="crop-y">Vertical</label
+              ><input id="crop-y" type="range" min="0" max="1" step="0.001" value="0.5" />
+              <label for="crop-ratio">Aspect Ratio</label
+              ><select id="crop-ratio">
+                <option>1:1</option>
+                <option>16:9</option>
+                <option selected>3:1</option>
+                <option>4:1</option>
+                <option>Free</option>
+              </select>
+              <label id="free-ratio-label" for="crop-free" hidden>Free ratio (width / height)</label
+              ><input id="crop-free" type="number" min="1" max="6" step="0.01" value="3" hidden />
+              <label class="crop-grid-toggle"
+                ><input id="crop-grid-toggle" type="checkbox" checked />Grid 3x3</label
+              >
+            </div>
+            <div class="profile-actions">
+              <button type="button" id="crop-reset">Reset</button
+              ><button type="button" id="crop-center">Center</button
+              ><button type="button" id="crop-play" hidden>Pause preview</button>
+            </div>
+            <h3>Preview hasil akhir</h3>
+            <div id="crop-preview" class="profile-media"></div>
+            <div class="profile-actions">
+              <button type="button" id="crop-cancel">Cancel</button
+              ><button type="submit" id="crop-apply">Apply</button>
+            </div>
+          </form>
+        </dialog>
+        <section id="scraper-view" aria-labelledby="scraper-title" hidden>
+          <h1 id="scraper-title">scraper</h1>
+          <section aria-labelledby="public-scraper-title">
+            <h2 id="public-scraper-title">Media profil publik · Apify</h2>
+            <p class="helper">
+              Baca foto dan video profil publik TikTok, Instagram, atau X dengan token Apify di
+              Settings. Batcher digunakan untuk bookmark dan Favorites akun Anda.
+            </p>
+            <form id="public-scraper-form" aria-labelledby="public-scraper-title">
+              <fieldset id="public-scraper-fields" class="api-settings-fields">
+                <legend>Profil dan batas scraping</legend>
+                <label for="public-scraper-platform">Platform</label>
+                <select id="public-scraper-platform" name="platform">
+                  <option value="tiktok">TikTok</option>
+                  <option value="instagram">Instagram</option>
+                  <option value="x">X</option>
+                </select>
+                <label for="public-scraper-profile">URL profil atau username publik</label>
+                <input
+                  id="public-scraper-profile"
+                  name="profile"
+                  required
+                  maxlength="300"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="https://www.tiktok.com/@username"
+                />
+                <label for="public-scraper-limit">Maksimal postingan per run</label>
+                <input
+                  id="public-scraper-limit"
+                  name="limit"
+                  type="number"
+                  min="1"
+                  max="100"
+                  value="10"
+                  required
+                />
+                <label for="public-scraper-budget">Batas biaya Apify per run (USD)</label>
+                <input
+                  id="public-scraper-budget"
+                  name="budget"
+                  type="number"
+                  min="0.01"
+                  max="1"
+                  step="0.01"
+                  value="0.10"
+                  required
+                  aria-describedby="public-scraper-help"
+                />
+                <p id="public-scraper-help" class="helper">
+                  Mulai scraping menggunakan kredit Apify. Hasil berupa snapshot terbatas; membaca
+                  lebih banyak memerlukan run baru dan dapat mengulang biaya. Akun privat tidak
+                  didukung.
+                </p>
+                <button id="public-scraper-start" type="submit">Mulai scraping</button>
+              </fieldset>
+            </form>
+            <div class="profile-actions">
+              <button id="public-scraper-settings" type="button">Pengaturan API</button
+              ><button id="public-scraper-cancel" type="button" hidden>Batalkan run</button
+              ><button id="public-scraper-refresh" type="button" hidden>Periksa status</button>
+              <button id="public-scraper-acknowledge" type="button" hidden>
+                Saya sudah periksa Apify Console; izinkan run baru
+              </button>
+              <a
+                href="https://console.apify.com/actors/runs"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Apify Console</a
+              >
+            </div>
+            <p id="public-scraper-status" class="status" role="status" aria-live="polite"></p>
+            <div id="public-scraper-results" hidden>
+              <p id="public-scraper-summary"></p>
+              <div class="profile-actions">
+                <button id="public-scraper-select" type="button">Pilih semua media</button
+                ><button id="public-scraper-clear" type="button">Batal pilih</button
+                ><span id="public-scraper-count"></span>
+              </div>
+              <div id="public-scraper-grid" class="media-grid"></div>
+              <button id="public-scraper-download" type="button" disabled>
+                Download media terpilih (PNG / MP4)
+              </button>
+            </div>
+          </section>
+          <div id="legacy-bookmark-scraper" hidden>
+            <p class="scraper-intro">
+              read your saved/bookmarked posts and Favorites<br />from supported platforms
+            </p>
+            <div class="scraper-platforms" role="group" aria-label="saved posts platform">
+              <button type="button" data-scraper-platform="x" aria-pressed="false">X</button>
+              <button type="button" data-scraper-platform="instagram" aria-pressed="false">
+                Instagram
+              </button>
+              <button type="button" data-scraper-platform="tiktok" aria-pressed="false">
+                TikTok
+              </button>
+            </div>
+            <div class="scraper-session">
+              <p id="scraper-prompt" class="helper">select a platform to load saved media</p>
+              <div id="scraper-connection" hidden>
+                <p id="scraper-connection-state" class="platform">not connected</p>
+                <form id="scraper-source-form">
+                  <p id="scraper-source-help" class="helper"></p>
+                  <div class="scraper-source-actions">
+                    <button id="scraper-connect" type="submit">load bookmarks</button>
+                  </div>
+                </form>
+                <button id="scraper-open-settings" type="button">Open Settings</button>
+              </div>
+              <p id="scraper-loading" class="status" role="status" hidden>
+                &gt; reading saved posts...
+              </p>
+            </div>
+            <section id="scraper-results" aria-label="saved posts results" hidden>
+              <p id="scraper-found" class="muted"></p>
+              <div class="toolbar">
+                <span id="scraper-selected-count">0 selected</span>
+                <span class="helper"
+                  >klik gambar untuk membuka media; centang kanan untuk seluruh postingan</span
+                >
+              </div>
+              <div id="scraper-media-grid" class="media-grid"></div>
+              <button id="scraper-more" type="button" hidden>load more bookmarks</button>
+              <div class="download-area">
+                <button id="scraper-download" class="primary" type="button" disabled>
+                  ↓ download selected (0)
+                </button>
+              </div>
+            </section>
+            <p id="scraper-status" class="status" role="status" aria-live="polite"></p>
+          </div>
+          <dialog id="scraper-post-dialog" aria-labelledby="scraper-post-title">
+            <div class="queue-heading">
+              <h2 id="scraper-post-title">media postingan</h2>
+              <button id="scraper-post-close" type="button" aria-label="close media overlay">
+                close
+              </button>
+            </div>
+            <p id="scraper-post-status" class="status" role="status" aria-live="polite"></p>
+            <p class="helper">
+              <a id="scraper-post-browser-link" target="_blank" rel="noopener noreferrer" hidden
+                >buka postingan di TikTok</a
+              >
+            </p>
+            <div class="toolbar">
+              <button id="scraper-post-select-all" type="button" disabled>select all</button>
+              <button id="scraper-post-unselect-all" type="button" disabled>unselect all</button>
+              <span id="scraper-post-count">0 media selected</span>
+            </div>
+            <div id="scraper-post-grid" class="media-grid"></div>
+            <div class="download-area">
+              <button id="scraper-post-apply" class="primary" type="button" disabled>
+                apply selection
+              </button>
+              <button id="batcher-post-download" class="primary" type="button" hidden disabled>
+                ↓ Download
+              </button>
+              <button id="scraper-post-cancel" type="button">cancel</button>
+            </div>
+            <p id="batcher-post-help" class="helper" hidden></p>
+          </dialog>
+        </section>
+        <section id="batcher-view" aria-label="Batcher" hidden>
+          <h1>batcher</h1>
+          <p class="helper">
+            pilih postingan/media, lalu download. unmark hanya setelah download dan verifikasi
+            Favorites berhasil.
+          </p>
+          <div class="scraper-platforms" role="group" aria-label="Batcher platform">
+            <button type="button" data-batcher-platform="x" aria-pressed="false">X</button>
+            <button type="button" data-batcher-platform="instagram" aria-pressed="false">
+              Instagram
+            </button>
+            <button type="button" data-batcher-platform="tiktok" aria-pressed="false">
+              TikTok
+            </button>
+          </div>
+          <p id="batcher-prompt" class="muted">choose a platform</p>
+          <div id="batcher-connection" hidden>
+            <p id="batcher-connection-state" class="muted" role="status"></p>
+            <form id="batcher-source-form" class="disclosure-body">
+              <div class="scraper-source-actions">
+                <button id="batcher-connect" type="submit">load bookmarks</button>
+                <button id="batcher-open-settings" type="button">Open Settings</button>
+              </div>
+            </form>
+            <p class="helper">menggunakan akun dari Settings > Connected Accounts.</p>
+          </div>
+          <section id="batcher-results" aria-label="Batcher saved posts" hidden>
+            <h2 id="batcher-title"></h2>
+            <p id="batcher-found" class="muted"></p>
+            <p id="batcher-empty" class="helper" hidden>no saved posts found.</p>
+            <div id="batcher-selection-tools" class="toolbar" hidden>
+              <button id="batcher-select-all" type="button">Select All</button
+              ><button id="batcher-unselect-all" type="button">Unselect All</button
+              ><span id="batcher-selected-count">0 selected</span>
+            </div>
+            <div id="batcher-media-grid" class="media-grid"></div>
+            <details id="batcher-snapshot" hidden>
+              <summary id="batcher-snapshot-title">Snapshot koleksi terakhir</summary>
+              <p class="helper">
+                Daftar tersimpan ini belum diperbarui. Muat koleksi untuk memilih dan mengunduh.
+              </p>
+              <ul id="batcher-snapshot-items"></ul>
+            </details>
+            <div id="batcher-download-actions" class="download-area" hidden>
+              <button id="batcher-download-keep" type="button" disabled>Download Selected</button>
+              <ol id="batcher-item-results" aria-live="polite"></ol>
+            </div>
+            <button id="batcher-more" type="button" hidden>load more</button>
+          </section>
+          <p id="batcher-status" class="status" role="status" aria-live="polite"></p>
+        </section>
+        <section id="download-status-view" aria-labelledby="downloads-title" hidden>
+          <div class="queue-heading">
+            <h1 id="downloads-title">downloads</h1>
+            <span id="downloads-connection" class="helper" role="status">connecting...</span>
+          </div>
+          <button id="downloads-delete-history" type="button">Delete All History</button>
+          <p id="downloads-counts" class="muted" aria-live="polite"></p>
+          <p id="downloads-empty" class="helper" hidden>no downloads yet.</p>
+          <section aria-labelledby="downloads-active-title">
+            <h2 id="downloads-active-title">active downloads</h2>
+            <p id="downloads-active-empty" class="helper">no active downloads.</p>
+            <div id="downloads-active-list"></div>
+          </section>
+          <section id="downloads-recent" aria-labelledby="downloads-recent-title" hidden>
+            <h2 id="downloads-recent-title">recent downloads</h2>
+            <div id="downloads-recent-list"></div>
+            <button id="downloads-more" type="button" hidden>load more</button>
+          </section>
+        </section>
+        <dialog
+          id="history-delete-dialog"
+          aria-labelledby="history-delete-title"
+          aria-describedby="history-delete-description"
+        >
+          <h1 id="history-delete-title">Delete History?</h1>
+          <p>
+            Hapus catatan beserta sisa media lokal terkait. Penghapusan file tidak dapat dibatalkan.
+          </p>
+          <label
+            ><input id="history-delete-tests" type="checkbox" /> Bersihkan sisa media
+            pengujian</label
+          >
+          <p class="helper">
+            Opsi ini berlaku untuk seluruh hasil tes terverifikasi di proyek. Backup dan hasil tes
+            yang statusnya ambigu dilewati.
+          </p>
+          <p id="history-delete-description" role="status" aria-live="polite"></p>
+          <div class="profile-actions">
+            <button id="history-delete-cancel" type="button" autofocus>Cancel</button>
+            <button id="history-delete-confirm" type="button" disabled>OK</button>
+          </div>
+        </dialog>
+      </main>
+      <footer>Anda bertanggung jawab atas hak cipta dan ToS platform.</footer>
+    </div>
+  </body>
+</html>

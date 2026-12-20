@@ -1,0 +1,56 @@
+.venv/
+tools/
+target/
+data/
+downloads/
+temp/
+.env
+*.log
+node_modules/
+verification/artifacts/
+verification/clean-install/
+__pycache__/
+*.pyc
+_trash/
+.bmz-maintenance.lock
+
+# Data lokal, sesi, dan hasil pemeriksaan yang dapat memuat informasi pribadi
+.env.*
+!.env.example
+.playwright-cli/
+.vscode/
+verification/backups/
+verification/checkpoints/
+verification/logs/
+verification/results/
+verification/node-migration-*/
+*.dpapi
+*.pem
+*.key
+cookies.txt
+*.storage.json
+
+# Konfigurasi agen, worktree, dan draft lokal
+.agents/
+.worktrees/
+skills-lock.json
+Design v2.md
+
+# Dokumen internal dan catatan audit/migrasi (tetap ada di lokal)
+HANDOFF.md
+PROJECT_CONTEXT.md
+LESSONS.md
+TODO.md
+docs/PLAN.md
+docs/*AUDIT*.md
+docs/NODE_MIGRATION_*.md
+docs/UPDATE_*.md
+docs/*_2026120*.md
+docs/superpowers/
+verification/FULL-AUDIT-BASELINE.md
+
+# Skrip live probe (dapat memuat tautan eksternal/uji publik)
+verification/live-public-downloads.mjs
+verification/public-scraper-live.mjs
+verification/public-scraper-live-delivery.mjs
+verification/tiktok-routing-live.mjs

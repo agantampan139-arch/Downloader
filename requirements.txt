@@ -1,0 +1,3 @@
+# Upstream utilities and offline verification only; Node.js is the application backend.
+yt-dlp[default,curl-cffi]==2026.8.19
+gallery-dl==1.32.14

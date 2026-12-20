@@ -1,0 +1,25 @@
+{
+  "name": "bmz-downloader",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server/server.mjs",
+    "test": "node --test test/*.test.mjs",
+    "check": "node server/maintenance.mjs check",
+    "clean-cache": "node server/maintenance.mjs clean-cache",
+    "update-extractor": "node server/maintenance.mjs update-extractor",
+    "lint": "eslint server/*.mjs test/*.mjs src/main/resources/static/js/*.js src/main/resources/static/browser-extension/*.js src/main/resources/account-runtime/*.mjs verification/*.mjs && prettier --check server/*.mjs test/*.mjs src/main/resources/static/**/*.{html,css,js,json} verification/*.mjs src/main/resources/account-runtime/*.mjs",
+    "format": "prettier --write server/*.mjs test/*.mjs src/main/resources/static/**/*.{html,css,js,json} verification/*.mjs src/main/resources/account-runtime/*.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "eslint": "^9.39.0",
+    "globals": "^16.5.0",
+    "prettier": "^3.6.2"
+  },
+  "dependencies": {
+    "playwright": "^1.56.1"
+  }
+}
